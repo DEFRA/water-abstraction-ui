@@ -4,6 +4,7 @@ const { experiment, test, beforeEach, afterEach } = exports.lab = require('@hapi
 const sinon = require('sinon')
 const sandbox = sinon.createSandbox()
 
+const config = require('external/config')
 const crmConnector = require('external/lib/connectors/crm')
 const services = require('external/lib/connectors/services')
 const controller = require('external/modules/add-licences/controller')
@@ -310,6 +311,82 @@ experiment('.postSecurityCode', () => {
       request.payload.verification_code = ''
       await controller.postSecurityCode(request, reply)
       expect(reply.view.lastCall.args[0]).to.equal('nunjucks/add-licences/security-code')
+    })
+  })
+})
+
+experiment('getLicenceAdd', () => {
+  let h
+
+  beforeEach(() => {
+    h = { redirect: sandbox.spy(), view: sandbox.spy() }
+  })
+
+  afterEach(() => {
+    sandbox.restore()
+  })
+
+  experiment('when the external add licence feature is enabled', () => {
+    beforeEach(() => {
+      sandbox.stub(config, 'featureToggles').value({ enableExternalAddLicence: true })
+    })
+
+    test('redirects to the external app page', async () => {
+      await controller.getLicenceAdd({ view: {} }, h)
+
+      expect(h.redirect.calledWith('/ext/licences/add/setup')).to.be.true()
+      expect(h.view.called).to.be.false()
+    })
+  })
+
+  experiment('when the external add licence feature is disabled', () => {
+    beforeEach(() => {
+      sandbox.stub(config, 'featureToggles').value({ enableExternalAddLicence: false })
+    })
+
+    test('renders the legacy page', async () => {
+      await controller.getLicenceAdd({ view: {} }, h)
+
+      expect(h.view.lastCall.args[0]).to.equal('nunjucks/add-licences/index')
+      expect(h.redirect.called).to.be.false()
+    })
+  })
+})
+
+experiment('getSecurityCode', () => {
+  let h
+
+  beforeEach(() => {
+    h = { redirect: sandbox.spy(), view: sandbox.spy() }
+  })
+
+  afterEach(() => {
+    sandbox.restore()
+  })
+
+  experiment('when the external add licence feature is enabled', () => {
+    beforeEach(() => {
+      sandbox.stub(config, 'featureToggles').value({ enableExternalAddLicence: true })
+    })
+
+    test('redirects to the external app page', async () => {
+      await controller.getSecurityCode({ view: {} }, h)
+
+      expect(h.redirect.calledWith('/ext/licences/register/security-code')).to.be.true()
+      expect(h.view.called).to.be.false()
+    })
+  })
+
+  experiment('when the external add licence feature is disabled', () => {
+    beforeEach(() => {
+      sandbox.stub(config, 'featureToggles').value({ enableExternalAddLicence: false })
+    })
+
+    test('renders the legacy page', async () => {
+      await controller.getSecurityCode({ view: {} }, h)
+
+      expect(h.view.lastCall.args[0]).to.equal('nunjucks/add-licences/security-code')
+      expect(h.redirect.called).to.be.false()
     })
   })
 })

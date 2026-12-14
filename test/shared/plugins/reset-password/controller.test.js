@@ -212,3 +212,46 @@ experiment('reset password controller', () => {
     })
   })
 })
+
+experiment('reset password controller getResetPasswordStart', () => {
+  let h
+  let request
+
+  beforeEach(async () => {
+    h = {
+      redirect: sandbox.spy(),
+      view: sandbox.spy(),
+      realm: { pluginOptions: { config: { featureToggles: {} } } }
+    }
+
+    request = { query: {}, view: {} }
+  })
+
+  afterEach(async () => {
+    sandbox.restore()
+  })
+
+  experiment('when the external reset password feature is enabled', () => {
+    beforeEach(async () => {
+      h.realm.pluginOptions.config.featureToggles.enableExternalResetPassword = true
+
+      await controller.getResetPasswordStart(request, h)
+    })
+
+    test('redirects to the external app reset password page', async () => {
+      expect(h.redirect.calledWith('/ext/users/reset-password/email')).to.be.true()
+      expect(h.view.called).to.be.false()
+    })
+  })
+
+  experiment('when the external reset password feature is not set (internal app)', () => {
+    beforeEach(async () => {
+      await controller.getResetPasswordStart(request, h)
+    })
+
+    test('renders the legacy reset password page', async () => {
+      expect(h.view.lastCall.args[0]).to.equal('nunjucks/form')
+      expect(h.redirect.called).to.be.false()
+    })
+  })
+})

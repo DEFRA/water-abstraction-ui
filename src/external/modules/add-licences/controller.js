@@ -5,6 +5,7 @@
  * @module controllers/registration
  */
 const Joi = require('joi')
+const config = require('../../config')
 const { difference } = require('lodash')
 const crmConnector = require('../../lib/connectors/crm')
 const services = require('../../lib/connectors/services')
@@ -36,6 +37,10 @@ const {
  * @param {Object} h - HAPI HTTP reply
  */
 async function getLicenceAdd (request, h) {
+  if (config.featureToggles.enableExternalAddLicence) {
+    return h.redirect('/ext/licences/add/setup')
+  }
+
   return h.view('nunjucks/add-licences/index', request.view)
 }
 
@@ -443,6 +448,10 @@ function verifySelectedLicences (documentIds, requestDocumentIds) {
  * @param {Object} h - HAPI HTTP response toolkit
  */
 async function getSecurityCode (request, h) {
+  if (config.featureToggles.enableExternalAddLicence) {
+    return h.redirect('/ext/licences/register/security-code')
+  }
+
   return h.view('nunjucks/add-licences/security-code', request.view)
 }
 

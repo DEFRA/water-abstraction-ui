@@ -19,7 +19,7 @@ module.exports = [
         }
       }
     },
-    handler: controller.getResetPassword
+    handler: controller.getResetPasswordStart
   },
   {
     method: 'POST',

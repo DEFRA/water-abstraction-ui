@@ -103,3 +103,43 @@ experiment('update password controller', () => {
     })
   })
 })
+
+experiment('update password controller getConfirmPassword', () => {
+  let h
+
+  beforeEach(async () => {
+    h = {
+      redirect: sandbox.spy(),
+      view: sandbox.spy(),
+      realm: { pluginOptions: { config: { featureToggles: {} } } }
+    }
+  })
+
+  afterEach(async () => {
+    sandbox.restore()
+  })
+
+  experiment('when the external change password feature is enabled', () => {
+    beforeEach(async () => {
+      h.realm.pluginOptions.config.featureToggles.enableExternalChangePassword = true
+
+      await controller.getConfirmPassword({ view: {} }, h)
+    })
+
+    test('redirects to the external app change password page', async () => {
+      expect(h.redirect.calledWith('/ext/users/change-password')).to.be.true()
+      expect(h.view.called).to.be.false()
+    })
+  })
+
+  experiment('when the external change password feature is not set (internal app)', () => {
+    beforeEach(async () => {
+      await controller.getConfirmPassword({ view: {} }, h)
+    })
+
+    test('renders the legacy change password page', async () => {
+      expect(h.view.lastCall.args[0]).to.equal('nunjucks/update-password/enter-new')
+      expect(h.redirect.called).to.be.false()
+    })
+  })
+})

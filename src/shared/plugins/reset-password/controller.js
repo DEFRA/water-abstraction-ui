@@ -24,6 +24,18 @@ const getResetPassword = (request, h, form) => {
   return h.view('nunjucks/form', view)
 }
 
+/**
+ * Entry point for the reset password journey. When the external app's version of the journey is enabled, the user is
+ * sent there instead. The internal app does not have this toggle, so it always uses this journey.
+ */
+const getResetPasswordStart = (request, h) => {
+  if (h.realm.pluginOptions.config.featureToggles.enableExternalResetPassword) {
+    return h.redirect('/ext/users/reset-password/email')
+  }
+
+  return getResetPassword(request, h)
+}
+
 async function postResetPassword (request, h) {
   const baseForm = resetForm(request, h)
   const form = handleRequest(
@@ -123,6 +135,7 @@ async function postChangePassword (request, h) {
 }
 
 exports.getResetPassword = getResetPassword
+exports.getResetPasswordStart = getResetPasswordStart
 exports.postResetPassword = postResetPassword
 exports.getResetSuccess = getResetSuccess
 exports.getChangePassword = getChangePassword

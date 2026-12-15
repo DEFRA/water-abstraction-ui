@@ -2,9 +2,17 @@ const mapJoiPasswordError = require('shared/plugins/reset-password/map-joi-passw
 
 /**
  * Update password - enter current password
+ *
+ * When the external app's version of the journey is enabled, the user is sent there instead. The internal app does not
+ * have this toggle, so it always uses this journey.
  */
-const getConfirmPassword = async (request, h) =>
-  h.view('nunjucks/update-password/enter-new', { ...request.view })
+const getConfirmPassword = async (request, h) => {
+  if (h.realm.pluginOptions.config.featureToggles.enableExternalChangePassword) {
+    return h.redirect('/ext/users/change-password')
+  }
+
+  return h.view('nunjucks/update-password/enter-new', { ...request.view })
+}
 
 /**
  * Update password form handler for signed-in user

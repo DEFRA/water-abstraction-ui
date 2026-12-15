@@ -12,16 +12,26 @@ const services = require('../../lib/connectors/services')
  * @param {Object} request - HAPI HTTP request
  * @param {Object} h - Hapi Response Toolkit
  */
-const getRegisterStart = (request, h) =>
-  h.view('nunjucks/registration/start', request.view)
+const getRegisterStart = (request, h) => {
+  if (config.featureToggles.enableExternalUserRegister) {
+    return h.redirect('/ext/users/register')
+  }
+
+  return h.view('nunjucks/registration/start', request.view)
+}
 
 /**
  * Render form to get user email address
  * @param {Object} request - HAPI HTTP request
  * @param {Object} h - Hapi Response Toolkit
  */
-const getEmailAddress = (request, h) =>
-  h.view('nunjucks/registration/enter-email', request.view)
+const getEmailAddress = (request, h) => {
+  if (config.featureToggles.enableExternalUserRegister) {
+    return h.redirect('/ext/users/register/email')
+  }
+
+  return h.view('nunjucks/registration/enter-email', request.view)
+}
 
 const getUrlWithEmailParam = (email, options) => {
   if (options.includeEmail) {

@@ -37,6 +37,10 @@ const getAccount = async (request, h) => {
  * to the start of the flow
  */
 const getChangeEmail = async (request, h) => {
+  if (config.featureToggles.enableExternalChangeEmail) {
+    return h.redirect('/ext/users/change-email')
+  }
+
   const { userId } = request.defra
   try {
     const response = await services.water

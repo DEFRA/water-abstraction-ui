@@ -136,6 +136,11 @@ module.exports = {
   },
 
   featureToggles: {
+    enableExternalAddLicence: process.env.ENABLE_EXTERNAL_ADD_LICENCE === 'true',
+    enableExternalChangeEmail: process.env.ENABLE_EXTERNAL_CHANGE_EMAIL === 'true',
+    enableExternalChangePassword: process.env.ENABLE_EXTERNAL_CHANGE_PASSWORD === 'true',
+    enableExternalResetPassword: process.env.ENABLE_EXTERNAL_RESET_PASSWORD === 'true',
+    enableExternalUserRegister: process.env.ENABLE_EXTERNAL_USER_REGISTER === 'true',
     showVerificationCode: process.env.SHOW_VERIFICATION_CODE_FEATURE === 'true' && !isProduction
   }
 }

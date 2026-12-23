@@ -38,7 +38,7 @@ const getAccount = async (request, h) => {
  */
 const getChangeEmail = async (request, h) => {
   if (config.featureToggles.enableExternalChangeEmail) {
-    return h.redirect('/ext/users/change-email')
+    return h.redirect('/ext/users/change-email/setup')
   }
 
   const { userId } = request.defra

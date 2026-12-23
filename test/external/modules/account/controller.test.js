@@ -528,7 +528,7 @@ experiment('modules/account/controller .getChangeEmail when the external change 
   })
 
   test('redirects to the external app change email page', async () => {
-    expect(h.redirect.calledWith('/ext/users/change-email')).to.be.true()
+    expect(h.redirect.calledWith('/ext/users/change-email/setup')).to.be.true()
   })
 
   test('does not check the status of a legacy change email request', async () => {

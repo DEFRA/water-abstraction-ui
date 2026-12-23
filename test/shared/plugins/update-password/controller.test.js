@@ -127,7 +127,7 @@ experiment('update password controller getConfirmPassword', () => {
     })
 
     test('redirects to the external app change password page', async () => {
-      expect(h.redirect.calledWith('/ext/users/change-password')).to.be.true()
+      expect(h.redirect.calledWith('/ext/users/change-password/setup')).to.be.true()
       expect(h.view.called).to.be.false()
     })
   })

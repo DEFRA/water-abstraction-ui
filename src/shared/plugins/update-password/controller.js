@@ -8,7 +8,7 @@ const mapJoiPasswordError = require('shared/plugins/reset-password/map-joi-passw
  */
 const getConfirmPassword = async (request, h) => {
   if (h.realm.pluginOptions.config.featureToggles.enableExternalChangePassword) {
-    return h.redirect('/ext/users/change-password')
+    return h.redirect('/ext/users/change-password/setup')
   }
 
   return h.view('nunjucks/update-password/enter-new', { ...request.view })

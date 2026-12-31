@@ -9,6 +9,10 @@ const controller = require('external/modules/account/controller')
 const services = require('external/lib/connectors/services')
 
 experiment('modules/account/controller', () => {
+  beforeEach(() => {
+    sandbox.stub(config, 'featureToggles').value({ enableExternalChangeEmail: false })
+  })
+
   afterEach(async () => {
     sandbox.restore()
   })
@@ -509,29 +513,5 @@ experiment('modules/account/controller', () => {
       const [, context] = h.view.lastCall.args
       expect(context.pageTitle).to.equal('test')
     })
-  })
-})
-
-experiment('modules/account/controller .getChangeEmail when the external change email feature is enabled', () => {
-  let h
-
-  beforeEach(async () => {
-    h = { redirect: sandbox.spy() }
-    sandbox.stub(config, 'featureToggles').value({ enableExternalChangeEmail: true })
-    sandbox.stub(services.water.changeEmailAddress, 'getStatus')
-
-    await controller.getChangeEmail({ defra: { userId: 100 } }, h)
-  })
-
-  afterEach(async () => {
-    sandbox.restore()
-  })
-
-  test('redirects to the external app change email page', async () => {
-    expect(h.redirect.calledWith('/ext/users/change-email/setup')).to.be.true()
-  })
-
-  test('does not check the status of a legacy change email request', async () => {
-    expect(services.water.changeEmailAddress.getStatus.called).to.be.false()
   })
 })

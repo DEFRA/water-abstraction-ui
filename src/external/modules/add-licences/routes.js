@@ -13,6 +13,9 @@ module.exports = {
         viewContext: {
           activeNavLink: 'manage',
           pageTitle: 'Add your licences to the service'
+        },
+        licenceLoader: {
+          loadOutstandingVerifications: true
         }
       },
       description: 'Start flow to add licences'

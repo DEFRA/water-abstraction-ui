@@ -38,6 +38,13 @@ const {
  */
 async function getLicenceAdd (request, h) {
   if (config.featureToggles.enableExternalAddLicence) {
+    const companyId = request.defra.companyId
+    const verifications = request.licence.outstandingVerifications
+
+    if (!companyId && verifications.length > 0) {
+      return h.redirect('/ext/licences/register/security-code')
+    }
+
     return h.redirect('/ext/licences/add/setup')
   }
 
